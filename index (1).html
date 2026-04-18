@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Adriano Análises & Bilhetes - Multi Jogos</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            padding: 20px;
+            color: #fff;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #f5b81b;
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 1.5rem;
+        }
+        .sub {
+            text-align: center;
+            color: #aaa;
+            font-size: 0.8rem;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: #1a1a2e;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #f5b81b;
+        }
+        input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            background: #0f0f1a;
+            color: #fff;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            background: #f5b81b;
+            color: #000;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .btn-blue {
+            background: #00c6ff;
+            color: #fff;
+        }
+        .btn-red {
+            background: #ff4444;
+            color: #fff;
+        }
+        .btn-green {
+            background: #00cc66;
+            color: #fff;
+        }
+        .analise {
+            background: #0f0f1a;
+            padding: 12px;
+            border-radius: 12px;
+            margin: 10px 0;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .sugestao {
+            background: #0a0a0f;
+            padding: 12px;
+            border-radius: 10px;
+            margin: 8px 0;
+            cursor: pointer;
+            border: 1px solid #333;
+            transition: 0.2s;
+        }
+        .sugestao:hover {
+            background: #f5b81b20;
+            border-color: #f5b81b;
+        }
+        .bilhete-item {
+            border-bottom: 1px solid #333;
+            padding: 10px 0;
+            font-size: 0.8rem;
+        }
+        .total {
+            background: #16213e;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 15px;
+        }
+        .total-valor {
+            font-size: 2rem;
+            color: #f5b81b;
+            font-weight: bold;
+        }
+        .profit-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .profit-card {
+            flex: 1;
+            background: #0a0a0f;
+            padding: 8px;
+            border-radius: 8px;
+        }
+        .profit-value {
+            color: #00ff88;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        .footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 0.7rem;
+            color: #666;
+            margin-top: 10px;
+        }
+        .footer span {
+            color: #f5b81b;
+        }
+        .status {
+            background: #16213e;
+            padding: 8px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 0.75rem;
+            margin-bottom: 15px;
+        }
+        .contador {
+            background: #f5b81b;
+            color: #000;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-left: 10px;
+        }
+        .jogo-info {
+            font-size: 0.7rem;
+            color: #aaa;
+            margin-top: 5px;
+        }
+        .remove-jogo {
+            background: #ff4444;
+            color: #fff;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.6rem;
+            cursor: pointer;
+            width: auto;
+            margin: 0;
+        }
+        .jogo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>⚽ Adriano Análises & Bilhetes</h1>
+    <div class="sub">Até 10 jogos em um único bilhete</div>
+    
+    <div class="status" id="statusMsg">
+        ✅ Digite um jogo e clique em "ANALISAR"
+    </div>
+    
+    <div class="card">
+        <input type="text" id="nomeJogo" placeholder="Ex: Brasil x Argentina" value="Brasil x Argentina">
+        <button id="btnAnalisar">🤖 IA ANALISAR JOGO</button>
+    </div>
+    
+    <div id="areaAnalise"></div>
+    <div id="areaSugestoes"></div>
+    
+    <div style="display: flex; gap: 10px; margin: 15px 0;">
+        <button id="btnBilhete" class="btn-blue" style="flex:1;">🎯 GERAR BILHETE</button>
+        <button id="btnLimpar" class="btn-red" style="flex:1; background:#333;">🗑️ LIMPAR TUDO</button>
+    </div>
+    
+    <div class="card">
+        <h3 style="color:#f5b81b; margin-bottom:10px;">
+            📋 MEU BILHETE 
+            <span class="contador" id="contadorJogos">0/10 jogos</span>
+        </h3>
+        <div id="bilheteConteudo">Nenhum jogo adicionado</div>
+    </div>
+    
+    <button id="btnExportar" class="btn-green">📄 EXPORTAR BILHETE (TXT)</button>
+    
+    <div class="footer">
+        Criado por <span>Adriano Análises & Bilhetes</span><br>
+        © 2024 - Suporte até 10 jogos por bilhete
+    </div>
+</div>
+
+<script>
+    let todosJogos = [];
+    let jogoEmAnalise = null;
+    const MAX_JOGOS = 10;
+    
+    function atualizarContador() {
+        const totalJogos = todosJogos.length;
+        const contadorSpan = document.getElementById('contadorJogos');
+        if (contadorSpan) contadorSpan.innerHTML = totalJogos + '/' + MAX_JOGOS + ' jogos';
+    }
+    
+    // Função para remover jogo
+    function removerJogo(jogoId) {
+        for (let i = 0; i < todosJogos.length; i++) {
+            if (todosJogos[i].id === jogoId) {
+                todosJogos.splice(i, 1);
+                break;
+            }
+        }
+        atualizarBilhete();
+        atualizarContador();
+        document.getElementById('statusMsg').innerHTML = '✅ Jogo removido! Você pode adicionar mais.';
+    }
+    
+    function analisarTime(nome) {
+        const n = nome.toLowerCase();
+        let forca = 6, vitorias = 5, gols = 1.3;
+        
+        if (n.includes('brasil') || n.includes('real') || n.includes('barcelona') || 
+            n.includes('bayern') || n.includes('city') || n.includes('flamengo') ||
+            n.includes('palmeiras')) {
+            forca = 9; vitorias = 7; gols = 1.9;
+        } else if (n.includes('argentina') || n.includes('chelsea') || n.includes('arsenal') ||
+                   n.includes('corinthians') || n.includes('são paulo')) {
+            forca = 8; vitorias = 6; gols = 1.6;
+        }
+        
+        return { forca: forca, vitorias: vitorias, gols: gols };
+    }
+    
+    function getRecomendacao(j) {
+        const diff = j.forcaCasa - j.forcaFora;
+        const mediaGols = j.golsCasa + j.golsFora;
+        
+        if (diff >= 2) return "Vitória Casa 🔥";
+        if (diff <= -2) return "Vitória Fora 🔥";
+        if (mediaGols >= 2.5) return "Over 2.5 📈";
+        if (j.golsCasa >= 1.2 && j.golsFora >= 1.0) return "Ambas Marcam ⚽";
+        return "Under 2.5 🛡️";
+    }
+    
+    function getOdd(mercado, j) {
+        const diff = Math.abs(j.forcaCasa - j.forcaFora);
+        let valor = 1.85;
+        
+        if (mercado.includes("Vitória Casa")) valor = 1.60 + diff * 0.15;
+        else if (mercado.includes("Vitória Fora")) valor = 1.90 + diff * 0.20;
+        else if (mercado.includes("Ambas")) valor = 1.75;
+        else if (mercado.includes("Over 2.5")) valor = 1.80;
+        else if (mercado.includes("Under 2.5")) valor = 1.90;
+        
+        return valor.toFixed(2);
+    }
+    
+    function criarSugestoes(j) {
+        const principal = getRecomendacao(j);
+        const sugestoes = [];
+        
+        if (principal.includes("Vitória Casa")) {
+            sugestoes.push({ nome: "🔴 VITÓRIA + OVER 1.5", mercados: ["Vitória Casa 🔥", "Over 1.5"] });
+            sugestoes.push({ nome: "🟡 VITÓRIA + AMBAS", mercados: ["Vitória Casa 🔥", "Ambas Marcam ⚽"] });
+        }
+        else if (principal.includes("Vitória Fora")) {
+            sugestoes.push({ nome: "🔴 VITÓRIA FORA + OVER", mercados: ["Vitória Fora 🔥", "Over 1.5"] });
+            sugestoes.push({ nome: "🟡 VITÓRIA FORA + AMBAS", mercados: ["Vitória Fora 🔥", "Ambas Marcam ⚽"] });
+        }
+        else if (principal.includes("Ambas")) {
+            sugestoes.push({ nome: "🔴 AMBAS + OVER 1.5", mercados: ["Ambas Marcam ⚽", "Over 1.5"] });
+            sugestoes.push({ nome: "🟡 AMBAS + OVER 2.5", mercados: ["Ambas Marcam ⚽", "Over 2.5 📈"] });
+        }
+        else if (principal.includes("Over 2.5")) {
+            sugestoes.push({ nome: "🔴 OVER 2.5 + AMBAS", mercados: ["Over 2.5 📈", "Ambas Marcam ⚽"] });
+            sugestoes.push({ nome: "🟡 OVER 2.5 + OVER 1.5", mercados: ["Over 2.5 📈", "Over 1.5"] });
+        }
+        
+        sugestoes.push({ nome: "🏆 TRIPLA APOSTA", mercados: [principal, "Over 1.5", "Ambas Marcam ⚽"] });
+        return sugestoes;
+    }
+    
+    function getOddCombinada(mercados, j) {
+        let total = 1;
+        for (let i = 0; i < mercados.length; i++) {
+            total *= parseFloat(getOdd(mercados[i], j));
+        }
+        return total.toFixed(2);
+    }
+    
+    // Função para adicionar aposta
+    function adicionarAposta(sugestaoIndex) {
+        if (!jogoEmAnalise) {
+            alert("Nenhum jogo em análise! Digite um jogo primeiro.");
+            return;
+        }
+        
+        if (todosJogos.length >= MAX_JOGOS) {
+            alert("Limite de " + MAX_JOGOS + " jogos atingido! Remova algum para adicionar mais.");
+            return;
+        }
+        
+        // Verificar se o jogo já existe
+        for (let i = 0; i < todosJogos.length; i++) {
+            if (todosJogos[i].nome === jogoEmAnalise.nome) {
+                alert("Este jogo já está no bilhete! Cada jogo só pode ser adicionado uma vez.");
+                document.getElementById('areaSugestoes').innerHTML = '';
+                document.getElementById('areaAnalise').innerHTML = '';
+                jogoEmAnalise = null;
+                return;
+            }
+        }
+        
+        const sugestoes = criarSugestoes(jogoEmAnalise);
+        const sugestao = sugestoes[sugestaoIndex];
+        const oddComb = getOddCombinada(sugestao.mercados, jogoEmAnalise);
+        const recomendacao = getRecomendacao(jogoEmAnalise);
+        const oddRec = getOdd(recomendacao, jogoEmAnalise);
+        
+        todosJogos.push({
+            id: jogoEmAnalise.id,
+            nome: jogoEmAnalise.nome,
+            timeCasa: jogoEmAnalise.timeCasa,
+            timeFora: jogoEmAnalise.timeFora,
+            mercadoPrincipal: recomendacao,
+            oddPrincipal: oddRec,
+            apostaEscolhida: {
+                nome: sugestao.nome,
+                mercados: sugestao.mercados,
+                odd: oddComb
+            }
+        });
+        
+        atualizarBilhete();
+        atualizarContador();
+        
+        document.getElementById('statusMsg').innerHTML = '✅ Jogo adicionado! Agora você tem ' + todosJogos.length + '/10 jogos.';
+        document.getElementById('areaSugestoes').innerHTML = '';
+        document.getElementById('areaAnalise').innerHTML = '';
+        jogoEmAnalise = null;
+    }
+    
+    function analisarJogo() {
+        const nome = document.getElementById('nomeJogo').value.trim();
+        
+        if (nome === "") {
+            alert("Digite o nome do jogo! Ex: Brasil x Argentina");
+            return;
+        }
+        
+        if (todosJogos.length >= MAX_JOGOS) {
+            alert("Limite de " + MAX_JOGOS + " jogos atingido! Remova algum para adicionar mais.");
+            return;
+        }
+        
+        let timeCasa, timeFora;
+        if (nome.includes(' x ')) {
+            timeCasa = nome.split(' x ')[0].trim();
+            timeFora = nome.split(' x ')[1].trim();
+        } else {
+            timeCasa = nome;
+            timeFora = "Adversário";
+        }
+        
+        const analiseCasa = analisarTime(timeCasa);
+        const analiseFora = analisarTime(timeFora);
+        
+        jogoEmAnalise = {
+            id: Date.now(),
+            nome: nome,
+            timeCasa: timeCasa,
+            timeFora: timeFora,
+            forcaCasa: analiseCasa.forca,
+            forcaFora: analiseFora.forca,
+            vitoriasCasa: analiseCasa.vitorias,
+            vitoriasFora: analiseFora.vitorias,
+            golsCasa: analiseCasa.gols,
+            golsFora: analiseFora.gols
+        };
+        
+        const recomendacao = getRecomendacao(jogoEmAnalise);
+        const oddRecomendacao = getOdd(recomendacao, jogoEmAnalise);
+        const sugestoes = criarSugestoes(jogoEmAnalise);
+        const percCasa = ((jogoEmAnalise.vitoriasCasa / 10) * 100).toFixed(0);
+        const percFora = ((jogoEmAnalise.vitoriasFora / 10) * 100).toFixed(0);
+        
+        let htmlAnalise = '<div class="card">';
+        htmlAnalise += '<h3>📊 ANÁLISE IA - ' + nome + '</h3>';
+        htmlAnalise += '<div class="analise">🏠 <strong>' + timeCasa + '</strong><br>';
+        htmlAnalise += 'Força: ' + analiseCasa.forca + '/10 | ' + analiseCasa.vitorias + '/10 vitórias (' + percCasa + '%)<br>';
+        htmlAnalise += 'Média de gols: ' + analiseCasa.gols + '</div>';
+        htmlAnalise += '<div class="analise">✈️ <strong>' + timeFora + '</strong><br>';
+        htmlAnalise += 'Força: ' + analiseFora.forca + '/10 | ' + analiseFora.vitorias + '/10 vitórias (' + percFora + '%)<br>';
+        htmlAnalise += 'Média de gols: ' + analiseFora.gols + '</div>';
+        htmlAnalise += '<div class="analise" style="background:#f5b81b20;">🎯 <strong>RECOMENDAÇÃO: ' + recomendacao + '</strong><br>';
+        htmlAnalise += '💰 Odd: ' + oddRecomendacao + '</div>';
+        htmlAnalise += '</div>';
+        
+        document.getElementById('areaAnalise').innerHTML = htmlAnalise;
+        
+        let htmlSugestoes = '<div class="card"><h3>💡 CLIQUE NA SUGESTÃO PARA ADICIONAR AO BILHETE:</h3>';
+        for (let i = 0; i < sugestoes.length; i++) {
+            const s = sugestoes[i];
+            const oddComb = getOddCombinada(s.mercados, jogoEmAnalise);
+            htmlSugestoes += '<div class="sugestao" onclick="adicionarAposta(' + i + ')">';
+            htmlSugestoes += '<strong>' + s.nome + '</strong><br>';
+            htmlSugestoes += '📊 ' + s.mercados.join(' + ') + '<br>';
+            htmlSugestoes += '<span style="color:#f5b81b;">🎲 Odd combinada: ' + oddComb + '</span>';
+            htmlSugestoes += '</div>';
+        }
+        htmlSugestoes += '</div>';
+        
+        document.getElementById('areaSugestoes').innerHTML = htmlSugestoes;
+        document.getElementById('statusMsg').innerHTML = '✅ Jogo analisado! Clique em uma sugestão para adicionar ao bilhete.';
+        document.getElementById('nomeJogo').value = '';
+    }
+    
+    function atualizarBilhete() {
+        const div = document.getElementById('bilheteConteudo');
+        
+        if (todosJogos.length === 0) {
+            div.innerHTML = 'Nenhum jogo adicionado. Analise um jogo e clique nas sugestões!';
+            return;
+        }
+        
+        let total = 1;
+        let html = '';
+        
+        for (let i = 0; i < todosJogos.length; i++) {
+            const j = todosJogos[i];
+            total *= parseFloat(j.apostaEscolhida.odd);
+            html += '<div class="bilhete-item">';
+            html += '<div class="jogo-header">';
+            html += '<strong>🏆 ' + (i+1) + '. ' + j.nome + '</strong>';
+            html += '<button class="remove-jogo" onclick="removerJogo(' + j.id + ')">🗑️ Remover</button>';
+            html += '</div>';
+            html += '<div class="jogo-info">📊 ' + j.apostaEscolhida.nome + '</div>';
+            html += '<div class="jogo-info">🎲 ' + j.apostaEscolhida.mercados.join(' + ') + '</div>';
+            html += '<div class="jogo-info">💰 Odd: ' + j.apostaEscolhida.odd + '</div>';
+            html += '</div>';
+        }
+        
+        const lucro10 = (10 * total).toFixed(2);
+        const lucro50 = (50 * total).toFixed(2);
+        const lucro100 = (100 * total).toFixed(2);
+        const probabilidade = (1 / total * 100).toFixed(1);
+        
+        html += '<div class="total">';
+        html += '<div>🎯 ODD TOTAL COMBINADA (' + todosJogos.length + ' jogos)</div>';
+        html += '<div class="total-valor">' + total.toFixed(2) + '</div>';
+        html += '<div class="profit-row">';
+        html += '<div class="profit-card"><small>R$10</small><div class="profit-value">R$ ' + lucro10 + '</div></div>';
+        html += '<div class="profit-card"><small>R$50</small><div class="profit-value">R$ ' + lucro50 + '</div></div>';
+        html += '<div class="profit-card"><small>R$100</small><div class="profit-value">R$ ' + lucro100 + '</div></div>';
+        html += '</div>';
+        html += '<div style="font-size:0.7rem; margin-top:8px;">📊 Probabilidade: ' + probabilidade + '%</div>';
+        html += '</div>';
+        
+        div.innerHTML = html;
+    }
+    
+    function gerarBilhete() {
+        atualizarBilhete();
+        document.getElementById('statusMsg').innerHTML = '✅ Bilhete atualizado! Total de ' + todosJogos.length + ' jogos.';
+    }
+    
+    function limparTudo() {
+        if (confirm('Remover TODOS os ' + todosJogos.length + ' jogos?')) {
+            todosJogos = [];
+            jogoEmAnalise = null;
+            atualizarBilhete();
+            atualizarContador();
+            document.getElementById('areaAnalise').innerHTML = '';
+            document.getElementById('areaSugestoes').innerHTML = '';
+            document.getElementById('statusMsg').innerHTML = '✅ Todos os jogos removidos. Adicione novos!';
+        }
+    }
+    
+    function exportarBilhete() {
+        const conteudo = document.getElementById('bilheteConteudo').innerText;
+        const data = new Date().toLocaleString('pt-BR');
+        const blob = new Blob(['ADRIANO ANÁLISES & BILHETES\nData: ' + data + '\nTotal de jogos: ' + todosJogos.length + '\n\n' + conteudo], {type: 'text/plain'});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'bilhete_adriano_' + Date.now() + '.txt';
+        link.click();
+        document.getElementById('statusMsg').innerHTML = '✅ Bilhete exportado!';
+    }
+    
+    // Conectar botões
+    document.getElementById('btnAnalisar').onclick = analisarJogo;
+    document.getElementById('btnBilhete').onclick = gerarBilhete;
+    document.getElementById('btnLimpar').onclick = limparTudo;
+    document.getElementById('btnExportar').onclick = exportarBilhete;
+    
+    document.getElementById('nomeJogo').onkeypress = function(e) {
+        if (e.key === 'Enter') analisarJogo();
+    };
+    
+    // Expor funções globalmente
+    window.adicionarAposta = adicionarAposta;
+    window.removerJogo = removerJogo;
+    
+    atualizarContador();
+</script>
+</body>
+</html>
